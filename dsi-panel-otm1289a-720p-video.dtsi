@@ -1,0 +1,138 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/*
+ * otm1289a 720p video panel, both screens of the bootleg SM-W2019.
+ * Generated from the stock live device tree (qcom,mdss_dsi_otm1289a_boe_720p_video).
+ *
+ * Stock also has on-command1 (wake) and on-command2 (init, then sleep) for its
+ * flip switch. The flip driver (bootleg,w2019-flip) does not use them.
+ * The stock ESD check reads 0x0a from whichever panel the mux selects, so it
+ * is left out.
+ */
+
+&mdss_mdp {
+	dsi_otm1289a_w2019_video: qcom,mdss_dsi_otm1289a_boe_720p_video {
+		qcom,mdss-dsi-panel-name = "otm1289a boe 720p video mode dsi panel";
+		qcom,mdss-dsi-panel-type = "dsi_video_mode";
+		qcom,mdss-dsi-panel-framerate = <50>;
+		qcom,mdss-dsi-virtual-channel-id = <0>;
+		qcom,mdss-dsi-stream = <0>;
+		qcom,mdss-dsi-panel-width = <720>;
+		qcom,mdss-dsi-panel-height = <1280>;
+		qcom,mdss-dsi-h-front-porch = <24>;
+		qcom,mdss-dsi-h-back-porch = <72>;
+		qcom,mdss-dsi-h-pulse-width = <24>;
+		qcom,mdss-dsi-h-sync-skew = <0>;
+		qcom,mdss-dsi-v-back-porch = <20>;
+		qcom,mdss-dsi-v-front-porch = <8>;
+		qcom,mdss-dsi-v-pulse-width = <4>;
+		qcom,mdss-dsi-h-left-border = <0>;
+		qcom,mdss-dsi-h-right-border = <0>;
+		qcom,mdss-dsi-v-top-border = <0>;
+		qcom,mdss-dsi-v-bottom-border = <0>;
+		qcom,mdss-dsi-bpp = <24>;
+		qcom,mdss-dsi-underflow-color = <255>;
+		qcom,mdss-dsi-border-color = <0>;
+		qcom,mdss-dsi-h-sync-pulse = <1>;
+		qcom,mdss-dsi-traffic-mode = "burst_mode";
+		qcom,mdss-dsi-bllp-eof-power-mode;
+		qcom,mdss-dsi-bllp-power-mode;
+		qcom,mdss-dsi-lane-0-state;
+		qcom,mdss-dsi-lane-1-state;
+		qcom,mdss-dsi-lane-2-state;
+		qcom,mdss-dsi-lane-3-state;
+		qcom,mdss-dsi-t-clk-post = <4>;
+		qcom,mdss-dsi-t-clk-pre = <24>;
+		qcom,mdss-dsi-bl-min-level = <1>;
+		qcom,mdss-dsi-bl-max-level = <4095>;
+		qcom,mdss-dsi-dma-trigger = "trigger_sw";
+		qcom,mdss-dsi-mdp-trigger = "none";
+		qcom,mdss-dsi-bl-pmic-control-type = "bl_ctrl_wled";
+		qcom,mdss-dsi-lp11-init;
+		qcom,mdss-dsi-panel-timings = [7b 14 0c 00 36 38 12 18 11 03 04 00];
+		qcom,mdss-dsi-reset-sequence = <1 20>, <0 20>, <1 20>;
+		qcom,mdss-dsi-on-command = [
+			29 01 00 00 00 00 02 00 00
+			29 01 00 00 00 00 04 ff 12 89 01
+			29 01 00 00 00 00 02 00 80
+			29 01 00 00 00 00 03 ff 12 89
+			29 01 00 00 00 00 02 00 90
+			29 01 00 00 00 00 02 ff b0
+			29 01 00 00 00 00 02 00 80
+			29 01 00 00 00 00 09 c0 4a 00 10 10 96 01 68 40
+			29 01 00 00 00 00 02 00 90
+			29 01 00 00 00 00 04 c0 3b 01 09
+			29 01 00 00 00 00 02 00 8c
+			29 01 00 00 00 00 02 c0 00
+			29 01 00 00 00 00 02 00 80
+			29 01 00 00 00 00 02 c1 33
+			29 01 00 00 00 00 02 00 85
+			29 01 00 00 00 00 04 c5 0a 0a 19
+			29 01 00 00 00 00 02 00 00
+			29 01 00 00 00 00 03 d8 13 13
+			29 01 00 00 00 00 02 00 00
+			29 01 00 00 00 00 03 d9 00 42
+			29 01 00 00 00 00 02 00 84
+			29 01 00 00 00 00 02 c4 02
+			29 01 00 00 00 00 02 00 93
+			29 01 00 00 00 00 02 c4 04
+			29 01 00 00 00 00 02 00 96
+			29 01 00 00 00 00 02 f5 e7
+			29 01 00 00 00 00 02 00 a0
+			29 01 00 00 00 00 02 f5 4a
+			29 01 00 00 00 00 02 00 8a
+			29 01 00 00 00 00 02 c0 11
+			29 01 00 00 00 00 02 00 83
+			29 01 00 00 00 00 02 f5 81
+			29 01 00 00 00 00 02 00 90
+			29 01 00 00 00 00 03 c4 96 05
+			29 01 00 00 00 00 02 00 80
+			29 01 00 00 00 00 10 cb 14 14 14 14 14 14 14 14 00 00 14 14 00 14 14
+			29 01 00 00 00 00 02 00 90
+			29 01 00 00 00 00 08 cb 14 14 00 00 00 00 00
+			29 01 00 00 00 00 02 00 80
+			29 01 00 00 00 00 0f cc 1f 1d 04 02 0e 0e 10 10 00 0a 0a 00 0c 0c
+			29 01 00 00 00 00 02 00 90
+			29 01 00 00 00 00 10 cc 20 1e 00 00 00 00 00 1f 1d 03 01 0d 0d 0f 0f
+			29 01 00 00 00 00 02 00 a0
+			29 01 00 00 00 00 0e cc 00 09 09 00 0b 0b 20 1e 00 00 00 00 00
+			29 01 00 00 00 00 02 00 b0
+			29 01 00 00 00 00 0f cc 1f 1e 01 03 0b 0b 09 09 00 0f 0f 00 0d 0d
+			29 01 00 00 00 00 02 00 c0
+			29 01 00 00 00 00 10 cc 20 1d 00 00 00 00 00 1f 1e 02 04 0c 0c 0a 0a
+			29 01 00 00 00 00 02 00 d0
+			29 01 00 00 00 00 0e cc 00 10 10 00 0e 0e 20 1d 00 00 00 00 00
+			29 01 00 00 00 00 02 00 80
+			29 01 00 00 00 00 07 ce 89 03 00 88 87 86
+			29 01 00 00 00 00 02 00 90
+			29 01 00 00 00 00 0a ce 00 00 00 00 00 00 00 00 00
+			29 01 00 00 00 00 02 00 a0
+			29 01 00 00 00 00 10 ce 30 87 85 8b 15 00 86 84 8b 85 83 8b 84 82 8b
+			29 01 00 00 00 00 02 00 b0
+			29 01 00 00 00 00 10 ce 30 83 81 8b 15 00 82 80 8b 81 00 8b 80 01 8b
+			29 01 00 00 00 00 02 00 c0
+			29 01 00 00 00 00 10 ce 00 00 00 00 00 00 00 00 00 80 00 00 00 00 00
+			29 01 00 00 00 00 02 00 d0
+			29 01 00 00 00 00 10 ce 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+			29 01 00 00 00 00 02 00 e0
+			29 01 00 00 00 00 10 ce ab 05 08 00 00 2b 05 08 00 00 00 00 00 00 00
+			29 01 00 00 00 00 02 00 f0
+			29 01 00 00 00 00 07 ce 01 20 f1 01 00 00
+			29 01 00 00 00 00 02 00 00
+			29 01 00 00 00 00 11 e1 02 3c 4b 5c 69 83 7e 93 66 55 60 49 32 1e 17 00
+			29 01 00 00 00 00 02 00 00
+			29 01 00 00 00 00 11 e2 02 3c 4b 5c 69 83 7e 93 66 55 60 49 32 1e 17 00
+			29 01 00 00 00 00 02 00 a6
+			29 01 00 00 00 00 04 c1 ff ff 90
+			29 01 00 00 00 00 02 00 00
+			29 01 00 00 00 00 04 ff ff ff ff
+			05 01 00 00 78 00 02 11 00
+			05 01 00 00 00 00 02 29 00
+		];
+		qcom,mdss-dsi-on-command-state = "dsi_lp_mode";
+		qcom,mdss-dsi-off-command = [
+			05 01 00 00 14 00 02 28 00
+			05 01 00 00 78 00 02 10 00
+		];
+		qcom,mdss-dsi-off-command-state = "dsi_hs_mode";
+	};
+};

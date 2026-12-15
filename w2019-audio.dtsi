@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Internal WCD (PM8937 analog + digital codec) with the external speaker PA, as stock SKU5. */
+
+/ {
+	qcom,enable-legacy-adsp-hacks;
+};
+
+&int_codec {
+	qcom,model = "msm8917-sku5-snd-card";
+	/* the stock mixer paths route calls through VoLTE etc., not VoiceMMode1/2 */
+	qcom,use-legacy-voice-cpu-dais;
+	/* GPIO 85-88 are the fingerprint SPI bus here, not quinary MI2S */
+	/delete-property/ qcom,quin-mi2s-gpios;
+	/delete-property/ asoc-wsa-codec-names;
+	/delete-property/ asoc-wsa-codec-prefixes;
+	/delete-property/ msm-vdd-wsa-switch-supply;
+	/delete-property/ qcom,msm-vdd-wsa-switch-voltage;
+	/delete-property/ qcom,msm-vdd-wsa-switch-current;
+};
+
+&cdc_quin_mi2s_gpios {
+	status = "disabled";
+};
+
+/* BLSP1 QUP2 only carries WSA speakers on the reference; GPIO 6/7 are keypad columns */
+&i2c_2 {
+	status = "disabled";
+	/delete-node/ wsa881x-i2c-codec@44;
+	/delete-node/ wsa881x-i2c-codec@45;
+	/delete-node/ wsa881x-i2c-codec@e;
+	/delete-node/ wsa881x-i2c-codec@f;
+};
+
+&soc {
+	/delete-node/ sound-9335;
+	/delete-node/ wsa881x_analog_vi_pctrl;
+	/delete-node/ wsa881x_analog_clk_pctrl;
+	/delete-node/ wsa881x_analog_reset_pctrl;
+};
+
+&slim_msm {
+	tasha_codec {
+		/delete-node/ swr_master;
+	};
+};
+
+&tlmm {
+	/delete-node/ wsa_clk;
+	/delete-node/ wsa_reset;
+	/delete-node/ wsa-vi;
+};

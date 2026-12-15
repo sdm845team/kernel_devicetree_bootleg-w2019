@@ -1,0 +1,224 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Keys, T9 keypad, LEDs and the two FT5446 touch panels. */
+
+&i2c_3 {
+	status = "ok";
+
+	/* two FT5446 at 0x38, one per screen; GPIO 126 picks the one in use */
+	focaltech@38 {
+		compatible = "focaltech,fts";
+		reg = <0x38>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <65 IRQ_TYPE_EDGE_FALLING>;
+		vdd-supply = <&pm8937_l17>;
+		vdd2-supply = <&pm8937_l10>;
+		vcc_i2c-supply = <&pm8937_l5>;
+		pinctrl-names = "pmx_ts_active", "pmx_ts_suspend",
+				"pmx_ts_release";
+		pinctrl-0 = <&ts_int_active &ts_reset_active>;
+		pinctrl-1 = <&ts_int_suspend &ts_reset_suspend>;
+		pinctrl-2 = <&ts_release>;
+		focaltech,reset-gpio = <&tlmm 64 0x00>;
+		focaltech,irq-gpio = <&tlmm 65 0x2008>;
+		bootleg,panel-sel-gpio = <&tlmm 126 0x00>;
+		focaltech,max-touch-number = <5>;
+		focaltech,display-coords = <0 0 720 1280>;
+		/* stock uses the "...2" key positions for non-ft8606 panels */
+		focaltech,have-key;
+		focaltech,key-number = <3>;
+		focaltech,keys = <KEY_MENU KEY_HOMEPAGE KEY_BACK>;
+		focaltech,key-x-coords = <80 240 400>;
+		focaltech,key-y-coords = <1340 1340 1340>;
+	};
+};
+
+&soc {
+	gpio_keys {
+		compatible = "gpio-keys";
+		label = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&gpio_key_active>;
+
+		vol_up {
+			label = "volume_up";
+			gpios = <&tlmm 91 GPIO_ACTIVE_LOW>;
+			linux,input-type = <EV_KEY>;
+			linux,code = <KEY_VOLUMEUP>;
+			debounce-interval = <15>;
+			linux,can-disable;
+			gpio-key,wakeup;
+		};
+
+		dial_key {
+			label = "dial_key";
+			gpios = <&tlmm 59 GPIO_ACTIVE_LOW>;
+			linux,input-type = <EV_KEY>;
+			linux,code = <KEY_PHONE>;
+			debounce-interval = <15>;
+			gpio-key,wakeup;
+		};
+
+		fp_key {
+			label = "fp_key";
+			gpios = <&tlmm 93 GPIO_ACTIVE_LOW>;
+			linux,input-type = <EV_KEY>;
+			linux,code = <KEY_SCREENLOCK>;
+			debounce-interval = <15>;
+			gpio-key,wakeup;
+		};
+
+		/* the "aux" key; stock reports code 251, which has no name */
+		side_key {
+			label = "side_key";
+			gpios = <&tlmm 124 GPIO_ACTIVE_LOW>;
+			linux,input-type = <EV_KEY>;
+			linux,code = <251>;
+			debounce-interval = <15>;
+			gpio-key,wakeup;
+		};
+	};
+
+	/* stock: platform data in the vendor kernel, see RUNTIME.md */
+	keypad: matrix-keypad {
+		compatible = "gpio-matrix-keypad";
+		label = "matrix-keypad";
+		pinctrl-names = "default";
+		pinctrl-0 = <&w2019_keypad_rows &w2019_keypad_cols>;
+		row-gpios = <&tlmm 9 GPIO_ACTIVE_LOW>,
+			    <&tlmm 12 GPIO_ACTIVE_LOW>,
+			    <&tlmm 13 GPIO_ACTIVE_LOW>,
+			    <&tlmm 25 GPIO_ACTIVE_LOW>,
+			    <&tlmm 41 GPIO_ACTIVE_LOW>;
+		col-gpios = <&tlmm 8 GPIO_ACTIVE_LOW>,
+			    <&tlmm 6 GPIO_ACTIVE_LOW>,
+			    <&tlmm 7 GPIO_ACTIVE_LOW>,
+			    <&tlmm 61 GPIO_ACTIVE_LOW>,
+			    <&tlmm 62 GPIO_ACTIVE_LOW>;
+		linux,keymap = <
+			MATRIX_KEY(0, 2, KEY_SWITCHVIDEOMODE)
+			MATRIX_KEY(0, 3, KEY_BACK)
+			MATRIX_KEY(0, 4, KEY_COFFEE)
+			MATRIX_KEY(1, 0, KEY_NUMERIC_POUND)
+			MATRIX_KEY(1, 1, KEY_9)
+			MATRIX_KEY(1, 2, KEY_6)
+			MATRIX_KEY(1, 3, KEY_3)
+			MATRIX_KEY(1, 4, KEY_MENU)
+			MATRIX_KEY(2, 0, KEY_0)
+			MATRIX_KEY(2, 1, KEY_8)
+			MATRIX_KEY(2, 2, KEY_5)
+			MATRIX_KEY(2, 3, KEY_2)
+			MATRIX_KEY(2, 4, KEY_HOMEPAGE)
+			MATRIX_KEY(3, 0, KEY_NUMERIC_STAR)
+			MATRIX_KEY(3, 1, KEY_7)
+			MATRIX_KEY(3, 2, KEY_4)
+			MATRIX_KEY(3, 3, KEY_1)
+			MATRIX_KEY(3, 4, KEY_BACKSPACE)
+			MATRIX_KEY(4, 0, KEY_SELECT)
+			MATRIX_KEY(4, 1, KEY_DOWN)
+			MATRIX_KEY(4, 2, KEY_LEFT)
+			MATRIX_KEY(4, 3, KEY_UP)
+			MATRIX_KEY(4, 4, KEY_RIGHT)
+		>;
+		gpio-activelow;
+		debounce-delay-ms = <20>;
+		col-scan-delay-us = <20>;
+		wakeup-source;
+	};
+
+	gpio-leds {
+		compatible = "gpio-leds";
+		pinctrl-names = "default";
+		pinctrl-0 = <&w2019_leds_off>;
+
+		iris-light {
+			label = "iris-light";
+			gpios = <&tlmm 3 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "none";
+		};
+
+		keypad-backlight {
+			label = "keyboard-backlight";
+			gpios = <&tlmm 92 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "none";
+		};
+
+		vkey-backlight {
+			label = "button-backlight";
+			gpios = <&tlmm 125 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "none";
+		};
+	};
+};
+
+&tlmm {
+	/* the QRD list has 127/128, which are the backlight enables here */
+	tlmm_gpio_key {
+		gpio_key_active: gpio_key_active {
+			mux {
+				pins = "gpio91", "gpio59", "gpio93", "gpio124";
+			};
+
+			config {
+				pins = "gpio91", "gpio59", "gpio93", "gpio124";
+			};
+		};
+
+		gpio_key_suspend: gpio_key_suspend {
+			mux {
+				pins = "gpio91", "gpio59", "gpio93", "gpio124";
+			};
+
+			config {
+				pins = "gpio91", "gpio59", "gpio93", "gpio124";
+			};
+		};
+	};
+
+	w2019_keypad {
+		w2019_keypad_rows: w2019_keypad_rows {
+			mux {
+				pins = "gpio9", "gpio12", "gpio13", "gpio25",
+				       "gpio41";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio9", "gpio12", "gpio13", "gpio25",
+				       "gpio41";
+				drive-strength = <2>;
+				bias-pull-up;
+				input-enable;
+			};
+		};
+
+		w2019_keypad_cols: w2019_keypad_cols {
+			mux {
+				pins = "gpio8", "gpio6", "gpio7", "gpio61",
+				       "gpio62";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio8", "gpio6", "gpio7", "gpio61",
+				       "gpio62";
+				drive-strength = <2>;
+				bias-pull-up;
+			};
+		};
+	};
+
+	w2019_leds {
+		w2019_leds_off: w2019_leds_off {
+			mux {
+				pins = "gpio125", "gpio92", "gpio3";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio125", "gpio92", "gpio3";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+	};
+};

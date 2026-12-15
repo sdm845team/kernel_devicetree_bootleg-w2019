@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* Platform settings shared with the Mi-Thorium msm8917 boards. */
+
+/ {
+	/* exported as androidboot.fstab_suffix by fs/proc/cmdline.c */
+	android,fstab_suffix = "w2019";
+
+	reserved-memory {
+		/*
+		 * Exactly the region lk1st (lk2nd) reads with `fastboot oem ramoops ...`:
+		 * the last 512 KiB of its scratch (0xa0100000 + 511 MiB), 8 KiB dump
+		 * records, 256 KiB console, no pmsg/ftrace/ecc. Keep in sync with
+		 * get_ramoops_region() in lk2nd/ramoops/ramoops.c.
+		 */
+		ramoops: ramoops@bff80000 {
+			compatible = "ramoops";
+			reg = <0 0xbff80000 0 0x80000>;
+			record-size = <0x2000>;
+			console-size = <0x40000>;
+			ftrace-size = <0>;
+			pmsg-size = <0>;
+			ecc-size = <0>;
+		};
+	};
+};
+
+/* lk1st loads cmnlib64 along with cmnlib and keymaster (lk2nd/keymaster) */
+&qcom_seecom {
+	qcom,commonlib64-loaded-by-uefi;
+};
+
+/* Retrofit dynamic partitions: first stage init mounts from its own fstab. */
+&firmware {
+	android {
+		/delete-node/ fstab;
+		/delete-node/ vbmeta;
+	};
+};
+
+&soc {
+	qcom,lpm-levels {
+		qcom,use-psci;
+	};
+
+	restart@4ab000 {
+		qcom,force-warm-reboot;
+	};
+};
+
+&vendor {
+	/* Stock profile: 2000 mAh / 4.35 V, batt-id 100 kOhm */
+	w2019_batterydata: qcom,battery-data {
+		qcom,batt-id-range-pct = <15>;
+		#include "batterydata-w2019-4v35-2000mah.dtsi"
+	};
+};
+
+&qpnp_smbcharger {
+	qcom,battery-data = <&w2019_batterydata>;
+};
+
+&qpnp_fg {
+	qcom,battery-data = <&w2019_batterydata>;
+};
+
+&msm_gpu {
+	qcom,disable-wake-on-touch;
+};
+
+/* Not on this board */
+&i2c_5 {
+	/delete-node/ nq@28;
+};
+
+&pm8937_gpios {
+	/delete-node/ nfc_clk;
+};
+
+&tlmm {
+	/delete-node/ nfc;
+};

@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Type-C: WUSB3801 CC controller on BLSP2 QUP2 (i2c-6). VBUS and charger
+ * detection stay with the PMI8937 charger; the WUSB3801 reports host mode
+ * (partner is a sink) as the ID extcon of the USB PHY.
+ */
+
+/ {
+	aliases {
+		i2c6 = &i2c_6;
+	};
+};
+
+&soc {
+	i2c_6: i2c@7af6000 { /* BLSP2 QUP2 */
+		compatible = "qcom,i2c-msm-v2";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		reg-names = "qup_phys_addr";
+		reg = <0x7af6000 0x600>;
+		interrupt-names = "qup_irq";
+		interrupts = <0 300 IRQ_TYPE_LEVEL_HIGH>;
+		qcom,clk-freq-out = <400000>;
+		qcom,clk-freq-in  = <19200000>;
+		clock-names = "iface_clk", "core_clk";
+		clocks = <&gcc GCC_BLSP2_AHB_CLK>,
+			<&gcc GCC_BLSP2_QUP2_I2C_APPS_CLK>;
+		pinctrl-names = "i2c_active", "i2c_sleep";
+		pinctrl-0 = <&i2c_6_active>;
+		pinctrl-1 = <&i2c_6_sleep>;
+		qcom,noise-rjct-scl = <0>;
+		qcom,noise-rjct-sda = <0>;
+		qcom,master-id = <84>;
+		dmas = <&dma_blsp2 6 64 0x20000020 0x20>,
+			<&dma_blsp2 7 32 0x20000020 0x20>;
+		dma-names = "tx", "rx";
+		status = "ok";
+
+		wusb3801: wusb3801x@60 {
+			compatible = "qcom,wusb3801x";
+			reg = <0x60>;
+			interrupt-parent = <&tlmm>;
+			interrupts = <21 IRQ_TYPE_LEVEL_LOW>;
+			interrupt-names = "wusb3801_int_irq";
+			wusb3801,irq-gpio = <&tlmm 21 0x2008>;
+			wusb3801,enb-gpio = <&tlmm 131 0x2008>;
+			wusb3801,init-mode = <0x24>;
+			wusb3801,host-current = <0x01>;
+			wusb3801,drp-toggle-time = <40>;
+			/* hard-coded on stock: WAS4768 audio switch select, headset detect enable */
+			wusb3801,audio-sel-gpio = <&tlmm 46 GPIO_ACTIVE_HIGH>;
+			wusb3801,hs-det-gpio = <&tlmm 20 GPIO_ACTIVE_HIGH>;
+			vdd_io-supply = <&pm8937_l5>;
+			pinctrl-names = "pmx_wusb3801_active", "pmx_wusb3801_suspend";
+			pinctrl-0 = <&wusb3801_active>;
+			pinctrl-1 = <&wusb3801_suspend>;
+		};
+	};
+};
+
+&usb_otg {
+	extcon = <&qpnp_smbcharger>, <&wusb3801>;
+};
+
+&tlmm {
+	wusb3801_mux {
+		wusb3801_active: wusb3801_active {
+			mux {
+				pins = "gpio21";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio21";
+				drive-strength = <16>;
+				bias-pull-up;
+			};
+		};
+
+		wusb3801_suspend: wusb3801_suspend {
+			mux {
+				pins = "gpio21";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio21";
+				drive-strength = <16>;
+				bias-pull-up;
+			};
+		};
+	};
+};

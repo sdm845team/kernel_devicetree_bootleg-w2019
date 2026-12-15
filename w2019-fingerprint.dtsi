@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/* ChipSailing sensor on BLSP2 QUP3 (spi7), driven by the REE HAL through /dev/cs_spi. */
+
+/ {
+	aliases {
+		spi7 = &spi_7;
+	};
+};
+
+&soc {
+	spi_7: spi@7af7000 { /* BLSP2 QUP3 */
+		compatible = "qcom,spi-qup-v2";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		reg-names = "spi_physical", "spi_bam_physical";
+		reg = <0x7af7000 0x600>,
+			<0x7ac4000 0x1f000>;
+		interrupt-names = "spi_irq", "spi_bam_irq";
+		interrupts = <0 301 IRQ_TYPE_LEVEL_HIGH>,
+				<0 239 IRQ_TYPE_LEVEL_HIGH>;
+		spi-max-frequency = <19200000>;
+		pinctrl-names = "spi_default", "spi_sleep";
+		pinctrl-0 = <&w2019_spi7_default &w2019_spi7_cs0_active>;
+		pinctrl-1 = <&w2019_spi7_sleep &w2019_spi7_cs0_sleep>;
+		clocks = <&gcc GCC_BLSP2_AHB_CLK>,
+			<&gcc GCC_BLSP2_QUP3_SPI_APPS_CLK>;
+		clock-names = "iface_clk", "core_clk";
+		qcom,infinite-mode = <0>;
+		qcom,use-bam;
+		qcom,use-pinctrl;
+		qcom,ver-reg-exists;
+		qcom,bam-consumer-pipe-index = <8>;
+		qcom,bam-producer-pipe-index = <9>;
+		qcom,master-id = <84>;
+		status = "ok";
+
+		/*
+		 * Stock also had cs,gpio-pwr = GPIO 87, which is this bus's CS0
+		 * and stays muxed to blsp_spi7, so it never switched anything.
+		 */
+		cs_fp@0 {
+			compatible = "qcom,cs_finger";
+			reg = <0>;
+			spi-max-frequency = <4800000>;
+			cs,gpio-irq = <&tlmm 45 0x2002>;
+			cs,gpio-reset = <&tlmm 133 0x2002>;
+			status = "ok";
+		};
+	};
+};
+
+&tlmm {
+	w2019_spi7 {
+		w2019_spi7_default: w2019_spi7_default {
+			mux {
+				pins = "gpio85", "gpio86", "gpio88";
+				function = "blsp_spi7";
+			};
+
+			config {
+				pins = "gpio85", "gpio86", "gpio88";
+				drive-strength = <12>;
+				bias-disable;
+			};
+		};
+
+		w2019_spi7_sleep: w2019_spi7_sleep {
+			mux {
+				pins = "gpio85", "gpio86", "gpio88";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio85", "gpio86", "gpio88";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+
+		w2019_spi7_cs0_active: w2019_spi7_cs0_active {
+			mux {
+				pins = "gpio87";
+				function = "blsp_spi7";
+			};
+
+			config {
+				pins = "gpio87";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+
+		w2019_spi7_cs0_sleep: w2019_spi7_cs0_sleep {
+			mux {
+				pins = "gpio87";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio87";
+				drive-strength = <2>;
+				bias-disable;
+			};
+		};
+	};
+};

@@ -1,0 +1,206 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Two otm1289a panels share DSI0, the reset line and the power rails; a lane
+ * mux (GPIO 47) picks the panel and each panel has its own backlight enable.
+ * The stock kernel drove the rails from mdss_dsi_panel_reset(); here they are
+ * fixed regulators in the panel supply list. The mux, the backlight enables
+ * and the hall sensor belong to the flip driver (bootleg,w2019-flip).
+ *
+ * Stock also cut the hidden panel's 5 V rail (GPIO 33 = panel A, 38 = panel B)
+ * after a flip in video mode. Here both stay on while the screen is on; the
+ * hidden panel sits in sleep-in mode instead.
+ *
+ *   panel A (flip state 0): outer screen, bl GPIO 127
+ *   panel B (flip state 1): inner screen, bl GPIO 128
+ */
+
+/ {
+	w2019_lcd_1v8: regulator-w2019-lcd-1v8 {
+		compatible = "regulator-fixed";
+		regulator-name = "w2019_lcd_1v8";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		gpio = <&tlmm 50 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+	};
+
+	w2019_lcd_3v3: regulator-w2019-lcd-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "w2019_lcd_3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&tlmm 129 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+	};
+
+	/* stock: qcom,platform-5v-p-enable-gpio, LCD_A_power_control() */
+	w2019_lcd_a_5v: regulator-w2019-lcd-a-5v {
+		compatible = "regulator-fixed";
+		regulator-name = "w2019_lcd_a_5v";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		gpio = <&tlmm 33 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+	};
+
+	/* stock: qcom,platform-5v-n-enable-gpio, LCD_B_power_control() */
+	w2019_lcd_b_5v: regulator-w2019-lcd-b-5v {
+		compatible = "regulator-fixed";
+		regulator-name = "w2019_lcd_b_5v";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		gpio = <&tlmm 38 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+	};
+
+	w2019_flip: w2019-flip {
+		compatible = "bootleg,w2019-flip";
+		hall-gpios = <&tlmm 48 GPIO_ACTIVE_HIGH>;
+		mipi-sel-gpios = <&tlmm 47 GPIO_ACTIVE_HIGH>;
+		bl-a-gpios = <&tlmm 127 GPIO_ACTIVE_HIGH>;
+		bl-b-gpios = <&tlmm 128 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&w2019_hall_default>;
+	};
+};
+
+&soc {
+	w2019_dsi_panel_pwr_supply: w2019_dsi_panel_pwr_supply {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		qcom,panel-supply-entry@0 {
+			reg = <0>;
+			qcom,supply-name = "vdd";
+			qcom,supply-min-voltage = <2850000>;
+			qcom,supply-max-voltage = <2850000>;
+			qcom,supply-enable-load = <100000>;
+			qcom,supply-disable-load = <100>;
+		};
+
+		qcom,panel-supply-entry@1 {
+			reg = <1>;
+			qcom,supply-name = "vddio";
+			qcom,supply-min-voltage = <1800000>;
+			qcom,supply-max-voltage = <1800000>;
+			qcom,supply-enable-load = <100000>;
+			qcom,supply-disable-load = <100>;
+		};
+
+		/* stock order: 1v8, 3v3, panel A 5 V, panel B 5 V, then the reset sequence */
+		qcom,panel-supply-entry@2 {
+			reg = <2>;
+			qcom,supply-name = "lcd-1v8";
+			qcom,supply-min-voltage = <1800000>;
+			qcom,supply-max-voltage = <1800000>;
+			qcom,supply-enable-load = <0>;
+			qcom,supply-disable-load = <0>;
+		};
+
+		qcom,panel-supply-entry@3 {
+			reg = <3>;
+			qcom,supply-name = "lcd-3v3";
+			qcom,supply-min-voltage = <3300000>;
+			qcom,supply-max-voltage = <3300000>;
+			qcom,supply-enable-load = <0>;
+			qcom,supply-disable-load = <0>;
+		};
+
+		qcom,panel-supply-entry@4 {
+			reg = <4>;
+			qcom,supply-name = "lcd-a-5v";
+			qcom,supply-min-voltage = <5000000>;
+			qcom,supply-max-voltage = <5000000>;
+			qcom,supply-enable-load = <0>;
+			qcom,supply-disable-load = <0>;
+		};
+
+		qcom,panel-supply-entry@5 {
+			reg = <5>;
+			qcom,supply-name = "lcd-b-5v";
+			qcom,supply-min-voltage = <5000000>;
+			qcom,supply-max-voltage = <5000000>;
+			qcom,supply-enable-load = <0>;
+			qcom,supply-disable-load = <0>;
+		};
+	};
+};
+
+&mdss_mdp {
+	qcom,mdss-pref-prim-intf = "dsi";
+};
+
+&mdss_dsi {
+	hw-config = "single_dsi";
+};
+
+&mdss_dsi0 {
+	qcom,dsi-pref-prim-pan = <&dsi_otm1289a_w2019_video>;
+	/* no DC-DC inductor for the PHY; without this only LP transfers work */
+	qcom,regulator-ldo-mode;
+	pinctrl-names = "mdss_default", "mdss_sleep";
+	pinctrl-0 = <&w2019_lcd_reset_active &mdss_te_active>;
+	pinctrl-1 = <&w2019_lcd_reset_suspend &mdss_te_suspend>;
+
+	qcom,platform-reset-gpio = <&tlmm 60 0>;
+
+	lcd-1v8-supply = <&w2019_lcd_1v8>;
+	lcd-3v3-supply = <&w2019_lcd_3v3>;
+	lcd-a-5v-supply = <&w2019_lcd_a_5v>;
+	lcd-b-5v-supply = <&w2019_lcd_b_5v>;
+};
+
+&dsi_otm1289a_w2019_video {
+	qcom,panel-supply-entries = <&w2019_dsi_panel_pwr_supply>;
+};
+
+&tlmm {
+	w2019_lcd_reset {
+		w2019_lcd_reset_active: w2019_lcd_reset_active {
+			mux {
+				pins = "gpio60";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio60";
+				drive-strength = <8>;
+				bias-disable;
+				output-high;
+			};
+		};
+
+		w2019_lcd_reset_suspend: w2019_lcd_reset_suspend {
+			mux {
+				pins = "gpio60";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio60";
+				drive-strength = <2>;
+				bias-pull-down;
+			};
+		};
+	};
+
+	w2019_hall {
+		w2019_hall_default: w2019_hall_default {
+			mux {
+				pins = "gpio48";
+				function = "gpio";
+			};
+
+			config {
+				pins = "gpio48";
+				drive-strength = <8>;
+				bias-pull-up;
+				input-enable;
+			};
+		};
+	};
+};
